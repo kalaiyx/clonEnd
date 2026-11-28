@@ -1,377 +1,447 @@
 """
-clonEnd - Vercel Serverless API
-Provides REST API endpoints for 3-Lock Biometric Defense Shield
-Compatible with Vercel Python Runtime (Zero external pip dependencies required).
+clonEnd — Backend API (api/index.py)
+======================================
+A tiny Flask application that Vercel runs as a serverless function.
+Vercel requires the Flask object to be named "app" at module level.
+
+HOW VERCEL RUNS THIS:
+  Vercel looks at api/index.py and calls the WSGI `app` object.
+  It never runs "if __name__ == '__main__'" — that block is only for local testing.
+
+FILESYSTEM NOTE:
+  Vercel's filesystem is READ-ONLY except for /tmp.
+  So fraud logs are stored in memory (resets on cold start) — this is fine for a prototype.
+  The browser also stores logs in localStorage for persistence.
+
+PASS --selftest to quickly verify the Haversine formula locally:
+  python api/index.py --selftest
 """
 
-from http.server import BaseHTTPRequestHandler
 import json
 import math
 import os
-import random
-from datetime import datetime
-import urllib.parse
+import sys
+import uuid
+from datetime import datetime, timezone, timedelta
+from flask import Flask, jsonify, request
 
-# Path to datasets
-BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATA_DIR = os.path.join(BASE_DIR, "data")
+# ── Flask app object (Vercel requires this name at module level) ──────────────
+app = Flask(__name__)
 
-# Fallback Beneficiaries
-FALLBACK_BENEFICIARIES = [
-    {
-        "aadhaar_no": "2345-6789-1011",
-        "name": "Ramasamy M",
-        "category": "Farmer",
-        "home_city": "Trichy",
-        "phone_number": "9842154321",
-        "bank_name": "State Bank of India",
-        "account_balance": 24500,
-        "last_active_time": "2026-10-08 09:30:00",
-        "last_active_city": "Trichy"
-    },
-    {
-        "aadhaar_no": "3456-7890-1212",
-        "name": "Meenakshi Ammal",
-        "category": "Pensioner",
-        "home_city": "Thanjavur",
-        "phone_number": "9789123456",
-        "bank_name": "Canara Bank",
-        "account_balance": 14200,
-        "last_active_time": "2026-10-08 08:45:00",
-        "last_active_city": "Thanjavur"
-    },
-    {
-        "aadhaar_no": "4567-8901-2323",
-        "name": "Selvaraj K",
-        "category": "Daily Wage Laborer",
-        "home_city": "Salem",
-        "phone_number": "9443678901",
-        "bank_name": "Indian Overseas Bank",
-        "account_balance": 8900,
-        "last_active_time": "2026-10-08 10:15:00",
-        "last_active_city": "Salem"
-    },
-    {
-        "aadhaar_no": "5678-9012-3434",
-        "name": "Muthulakshmi R",
-        "category": "MGNREGS Worker",
-        "home_city": "Madurai",
-        "phone_number": "9944512345",
-        "bank_name": "Tamilnad Mercantile Bank",
-        "account_balance": 11800,
-        "last_active_time": "2026-10-08 07:20:00",
-        "last_active_city": "Madurai"
-    },
-    {
-        "aadhaar_no": "6789-0123-4545",
-        "name": "Arumugam P",
-        "category": "Elderly Artisan",
-        "home_city": "Dindigul",
-        "phone_number": "9865432109",
-        "bank_name": "Indian Bank",
-        "account_balance": 19400,
-        "last_active_time": "2026-10-08 09:00:00",
-        "last_active_city": "Dindigul"
-    }
+# ── IST timezone (+05:30) ─────────────────────────────────────────────────────
+IST = timezone(timedelta(hours=5, minutes=30))
+
+# ── In-memory fraud log (resets on serverless cold start, capped at 100) ─────
+_fraud_log: list[dict] = []
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# DATA LOADING — reads JSON files relative to this file's location
+# Falls back to hardcoded values if the file is missing (safe on Vercel).
+# ═══════════════════════════════════════════════════════════════════════════════
+
+HERE = os.path.dirname(os.path.abspath(__file__))          # = project root
+DATA = HERE                                                # = JSON files sit in root
+
+
+def _load_json(filename: str, fallback: list) -> list:
+    """Try to read a JSON file; return the fallback list if anything goes wrong."""
+    path = os.path.join(DATA, filename)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return fallback
+
+
+# Hard-coded fallbacks (identical to the JSON files, so the app still works
+# if Vercel somehow can't read the data/ folder).
+_CITIES_FALLBACK = [
+    {"name": "Coimbatore", "lat": 11.0168, "lon": 76.9558},
+    {"name": "Trichy",     "lat": 10.7905, "lon": 78.7047},
+    {"name": "Chennai",    "lat": 13.0827, "lon": 80.2707},
+    {"name": "Madurai",    "lat":  9.9252, "lon": 78.1198},
 ]
 
-# Fallback Cities
-FALLBACK_CITIES = {
-    "Trichy": {"lat": 10.7905, "lon": 78.7047, "district": "Tiruchirappalli"},
-    "Coimbatore": {"lat": 11.0168, "lon": 76.9558, "district": "Coimbatore"},
-    "Madurai": {"lat": 9.9252, "lon": 78.1198, "district": "Madurai"},
-    "Thanjavur": {"lat": 10.7870, "lon": 79.1378, "district": "Thanjavur"},
-    "Salem": {"lat": 11.6643, "lon": 78.1460, "district": "Salem"},
-    "Chennai": {"lat": 13.0827, "lon": 80.2707, "district": "Chennai"},
-    "Tirunelveli": {"lat": 8.7139, "lon": 77.7567, "district": "Tirunelveli"},
-    "Erode": {"lat": 11.3410, "lon": 77.7172, "district": "Erode"},
-    "Dindigul": {"lat": 10.3673, "lon": 77.9803, "district": "Dindigul"},
-    "Ariyalur": {"lat": 11.1401, "lon": 79.0786, "district": "Ariyalur"},
-    "Nagapattinam": {"lat": 10.7672, "lon": 79.8449, "district": "Nagapattinam"},
-    "Kumbakonam": {"lat": 10.9602, "lon": 79.3845, "district": "Thanjavur"},
-    "Pudukkottai": {"lat": 10.3797, "lon": 78.8208, "district": "Pudukkottai"},
-    "Karur": {"lat": 10.9601, "lon": 78.0766, "district": "Karur"},
-    "Vellore": {"lat": 12.9165, "lon": 79.1325, "district": "Vellore"}
-}
+_BENEFICIARIES_FALLBACK = [
+    {"aadhaar": "XXXX-XXXX-1011", "name": "Ramasamy M",   "bank": "State Bank of India", "balance": 18500, "home_city": "Trichy"},
+    {"aadhaar": "XXXX-XXXX-2244", "name": "Meenakshi S",  "bank": "Indian Bank",         "balance": 24200, "home_city": "Madurai"},
+    {"aadhaar": "XXXX-XXXX-3377", "name": "Karthikeyan R","bank": "Canara Bank",          "balance": 12750, "home_city": "Coimbatore"},
+]
 
+CITIES:        list[dict] = _load_json("cities.json",        _CITIES_FALLBACK)
+BENEFICIARIES: list[dict] = _load_json("beneficiaries.json", _BENEFICIARIES_FALLBACK)
 
-def load_cities():
-    cities_path = os.path.join(DATA_DIR, "tamil_nadu_cities.json")
-    if os.path.exists(cities_path):
-        try:
-            with open(cities_path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return FALLBACK_CITIES
+# Build a quick lookup dict: city name (lowercase) -> {lat, lon}
+CITY_MAP: dict[str, dict] = {c["name"].lower(): c for c in CITIES}
 
+# ═══════════════════════════════════════════════════════════════════════════════
+# MATH HELPERS
+# ═══════════════════════════════════════════════════════════════════════════════
 
-def load_beneficiaries():
-    beneficiaries_path = os.path.join(DATA_DIR, "beneficiaries.csv")
-    if os.path.exists(beneficiaries_path):
-        try:
-            rows = []
-            with open(beneficiaries_path, "r", encoding="utf-8") as f:
-                header = None
-                for line in f:
-                    parts = [p.strip() for p in line.split(",")]
-                    if not header:
-                        header = parts
-                    elif len(parts) >= len(header):
-                        row = dict(zip(header, parts))
-                        if "account_balance" in row:
-                            row["account_balance"] = int(row["account_balance"])
-                        rows.append(row)
-            if rows:
-                return rows
-        except Exception:
-            pass
-    return FALLBACK_BENEFICIARIES
-
-
-def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """
+    Returns the straight-line distance between two GPS coordinates in kilometres.
+    Uses the Haversine formula — the standard formula for GPS distance on a sphere.
+    R = 6371 km (mean Earth radius).
+    """
     R = 6371.0
-    d_lat = math.radians(lat2 - lat1)
-    d_lon = math.radians(lon2 - lon1)
-    a = (math.sin(d_lat / 2) ** 2 +
-         math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) *
-         math.sin(d_lon / 2) ** 2)
-    c = 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
-    return round(R * c, 2)
+    phi1, phi2 = math.radians(lat1), math.radians(lat2)
+    dphi   = math.radians(lat2 - lat1)
+    dlambda = math.radians(lon2 - lon1)
+    a = math.sin(dphi / 2) ** 2 + math.cos(phi1) * math.cos(phi2) * math.sin(dlambda / 2) ** 2
+    return R * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a))
 
 
-def calculate_place_lock(home_city: str, kiosk_city: str, elapsed_minutes: int, max_speed_kmh: float = 120.0):
-    cities = load_cities()
-    c1 = cities.get(home_city, {"lat": 10.7905, "lon": 78.7047})
-    c2 = cities.get(kiosk_city, {"lat": 11.0168, "lon": 76.9558})
-    
-    dist_km = haversine_distance(c1["lat"], c1["lon"], c2["lat"], c2["lon"])
-    
-    if home_city.strip().lower() == kiosk_city.strip().lower() or dist_km < 15.0:
+def ist_now() -> str:
+    """Return current time in IST as a human-readable string like '2026-11-28 08:30:00 IST'."""
+    return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
+
+
+def make_txn_id() -> str:
+    """Generate a unique transaction ID like AEPS-20261128-482913."""
+    stamp = datetime.now(IST).strftime("%Y%m%d")
+    suffix = str(uuid.uuid4().int)[:6]
+    return f"AEPS-{stamp}-{suffix}"
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# LOCK EVALUATION FUNCTIONS
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def eval_place_lock(home_city: str, kiosk_city: str, elapsed_minutes: float) -> dict:
+    """
+    Lock 2: Place Lock.
+    Checks whether the kiosk city is physically reachable from the home city
+    in the given elapsed time at a realistic travel speed (max 120 km/h).
+
+    Returns a dict with is_valid, distance_km, speed_kmh, risk, verdict.
+    """
+    h = CITY_MAP.get(home_city.lower())
+    k = CITY_MAP.get(kiosk_city.lower())
+
+    # If we don't recognise one of the cities, give benefit of the doubt
+    if not h or not k:
         return {
             "is_valid": True,
-            "distance_km": dist_km,
-            "elapsed_minutes": elapsed_minutes,
-            "speed_kmh": 0.0,
-            "max_speed_kmh": max_speed_kmh,
-            "verdict": "Verified Local Transaction",
-            "risk_level": "LOW",
-            "status_color": "green",
-            "home_city": home_city,
-            "kiosk_city": kiosk_city,
-            "details": f"Transaction initiated within registered home vicinity ({dist_km:.1f} km). Normal customer activity."
+            "distance_km": 0,
+            "speed_kmh": 0,
+            "risk": "UNKNOWN",
+            "verdict": "City not in database — skipped",
+            "math_detail": "N/A",
         }
-    
-    hours_elapsed = max(elapsed_minutes / 60.0, 0.0167)
-    implied_speed = round(dist_km / hours_elapsed, 1)
-    
-    if implied_speed > max_speed_kmh:
+
+    dist = round(haversine_km(h["lat"], h["lon"], k["lat"], k["lon"]), 1)
+
+    # Same city or very close (< 15 km) — no travel needed
+    if dist < 15:
         return {
-            "is_valid": False,
-            "distance_km": dist_km,
-            "elapsed_minutes": elapsed_minutes,
-            "speed_kmh": implied_speed,
-            "max_speed_kmh": max_speed_kmh,
-            "verdict": "Fraud Alert: Impossible Travel Velocity",
-            "risk_level": "CRITICAL",
-            "status_color": "red",
-            "home_city": home_city,
-            "kiosk_city": kiosk_city,
-            "details": f"Cloned print attack suspected! Distance between registered location ({home_city}) and Micro-ATM ({kiosk_city}) is {dist_km:.1f} km. Attempted in {elapsed_minutes} mins requires impossible travel speed of {implied_speed:.1f} km/h (Limit: {max_speed_kmh} km/h)."
+            "is_valid": True,
+            "distance_km": dist,
+            "speed_kmh": 0,
+            "risk": "LOW",
+            "verdict": "PASS — Local transaction",
+            "math_detail": f"{dist} km — same area",
+        }
+
+    # Convert minutes to hours; cap at minimum 1 minute to avoid divide-by-zero
+    hours = max(elapsed_minutes / 60.0, 1 / 60.0)
+    speed = round(dist / hours, 1)
+
+    is_valid = speed <= 120.0
+    risk = "LOW" if speed <= 60 else ("MEDIUM" if speed <= 120 else "HIGH")
+    verdict = (
+        "PASS — Travel Velocity Plausible" if is_valid
+        else "Impossible Travel Velocity"
+    )
+    detail = f"{dist} km ÷ {elapsed_minutes} min = {speed} km/h (limit 120 km/h)"
+
+    return {
+        "is_valid": is_valid,
+        "distance_km": dist,
+        "speed_kmh": speed,
+        "risk": risk,
+        "verdict": verdict,
+        "math_detail": detail,
+    }
+
+
+def eval_owner_lock(dtmf: str, name: str, kiosk_city: str, amount: float) -> dict:
+    """
+    Lock 3: Owner Lock.
+    Checks the DTMF key the account holder pressed on the IVR call.
+      "1"       -> owner confirmed -> PASS
+      "9"       -> owner rejected  -> BLOCKED (they reported a scam)
+      "TIMEOUT" -> no answer       -> BLOCKED (conservative — block if unsure)
+      anything else -> invalid key -> BLOCKED
+    """
+    dtmf = str(dtmf or "TIMEOUT").strip().upper()
+
+    if dtmf == "1":
+        return {
+            "is_confirmed": True,
+            "dtmf": "1",
+            "status": "Approved",
+            "verdict": "PASS — Owner confirmed with [1]",
+        }
+    elif dtmf == "9":
+        return {
+            "is_confirmed": False,
+            "dtmf": "9",
+            "status": "Rejected",
+            "verdict": "FAIL — Owner pressed [9] (reported scam)",
+        }
+    elif dtmf in ("TIMEOUT", "T", ""):
+        return {
+            "is_confirmed": False,
+            "dtmf": "TIMEOUT",
+            "status": "No Response",
+            "verdict": "FAIL — No response in 30 s (blocked for safety)",
         }
     else:
         return {
-            "is_valid": True,
-            "distance_km": dist_km,
-            "elapsed_minutes": elapsed_minutes,
-            "speed_kmh": implied_speed,
-            "max_speed_kmh": max_speed_kmh,
-            "verdict": "Verified Regional Travel",
-            "risk_level": "MODERATE",
-            "status_color": "green",
-            "home_city": home_city,
-            "kiosk_city": kiosk_city,
-            "details": f"Travel velocity plausible. Distance {dist_km:.1f} km in {elapsed_minutes} mins gives speed of {implied_speed:.1f} km/h."
+            "is_confirmed": False,
+            "dtmf": dtmf,
+            "status": "Invalid Key",
+            "verdict": f"FAIL — Invalid key '{dtmf}' pressed",
         }
 
 
-class handler(BaseHTTPRequestHandler):
-    def _send_json(self, status_code: int, data: dict):
-        self.send_response(status_code)
-        self.send_header("Content-Type", "application/json")
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
-        self.wfile.write(json.dumps(data).encode("utf-8"))
+def eval_alive_lock(client_score: float, client_verdict: str) -> dict:
+    """
+    Lock 1: Alive Lock (server-side re-check).
+    The browser does the actual camera analysis and sends us a score (0–100).
+    We just validate that the score meets the threshold (65).
+    In a real bank deployment this would call a UIDAI FMR-FIR API instead.
+    """
+    score = float(client_score or 0)
+    is_live = score >= 65.0
+    return {
+        "is_live": is_live,
+        "score": score,
+        "threshold": 65.0,
+        "verdict": client_verdict if client_verdict else (
+            "PASS — Genuine living tissue" if is_live else "FAIL — Spoof detected"
+        ),
+    }
 
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
-        self.end_headers()
+# ═══════════════════════════════════════════════════════════════════════════════
+# SMS ALERT TEXT (bilingual Tamil + English)
+# ═══════════════════════════════════════════════════════════════════════════════
 
-    def do_GET(self):
-        parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path.rstrip("/")
+def build_sms(aadhaar: str, city: str, amount: float, failed_summary: str) -> str:
+    """Generate the Tamil + English fraud alert SMS text."""
+    amt_str = f"₹{int(amount):,}"
+    tamil = (
+        f"🚨 எச்சரிக்கை! உங்கள் ஆதார் எண் {aadhaar} பயன்படுத்தி "
+        f"{city}-ல் {amt_str} திருட முயற்சி clonEnd-ஆல் தடுக்கப்பட்டது. "
+        f"காரணம்: {failed_summary}."
+    )
+    english = (
+        f"FRAUD ALERT: Attempt to withdraw {amt_str} from your Aadhaar "
+        f"account ({aadhaar}) at {city} was BLOCKED by clonEnd. Reason: {failed_summary}."
+    )
+    return f"{tamil}\n\n{english}"
 
-        if path in ["/api", "/api/health", ""]:
-            self._send_json(200, {
-                "status": "online",
-                "service": "clonEnd Vercel Serverless Defense API",
-                "version": "1.0.0",
-                "message": "3-Lock Biometric Defense Shield Active & Operational",
-                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            })
-        elif path == "/api/beneficiaries":
-            self._send_json(200, {
-                "status": "success",
-                "count": len(load_beneficiaries()),
-                "beneficiaries": load_beneficiaries()
-            })
-        elif path == "/api/cities":
-            self._send_json(200, {
-                "status": "success",
-                "cities": load_cities()
-            })
-        elif path == "/api/fraud-logs":
-            logs_path = os.path.join(DATA_DIR, "fraud_logs.csv")
-            logs = []
-            if os.path.exists(logs_path):
-                try:
-                    with open(logs_path, "r", encoding="utf-8") as f:
-                        header = None
-                        for line in f:
-                            parts = [p.strip() for p in line.split(",")]
-                            if not header:
-                                header = parts
-                            elif len(parts) >= len(header):
-                                logs.append(dict(zip(header, parts)))
-                except Exception:
-                    pass
-            self._send_json(200, {
-                "status": "success",
-                "count": len(logs),
-                "logs": logs
-            })
-        else:
-            self._send_json(404, {"error": "Endpoint not found", "path": path})
+# ═══════════════════════════════════════════════════════════════════════════════
+# ROUTES
+# ═══════════════════════════════════════════════════════════════════════════════
 
-    def do_POST(self):
-        parsed = urllib.parse.urlparse(self.path)
-        path = parsed.path.rstrip("/")
-        
-        content_length = int(self.headers.get("Content-Length", 0))
-        body = self.rfile.read(content_length)
-        
-        try:
-            req_data = json.loads(body.decode("utf-8")) if body else {}
-        except Exception:
-            req_data = {}
+@app.route("/api/health")
+def health():
+    """Quick health check — Vercel uses this to verify the function is running."""
+    return jsonify({"status": "ok", "service": "clonEnd"})
 
-        if path == "/api/verify-location":
-            home_city = req_data.get("home_city", "Trichy")
-            kiosk_city = req_data.get("kiosk_city", "Coimbatore")
-            elapsed = int(req_data.get("elapsed_minutes", 10))
-            max_spd = float(req_data.get("max_speed_kmh", 120.0))
-            res = calculate_place_lock(home_city, kiosk_city, elapsed, max_spd)
-            self._send_json(200, res)
 
-        elif path == "/api/verify-ivr":
-            dtmf = req_data.get("dtmf_key", "1")
-            if dtmf == "1":
-                self._send_json(200, {
-                    "is_confirmed": True,
-                    "status": "APPROVED",
-                    "verdict": "Owner Confirmed via Tamil Voice Call",
-                    "status_color": "green",
-                    "dtmf_key": "1",
-                    "details": "Customer pressed '1' on phone keypad. Authorized legitimate cash withdrawal."
-                })
-            elif dtmf == "9":
-                self._send_json(200, {
-                    "is_confirmed": False,
-                    "status": "REJECTED_BY_OWNER",
-                    "verdict": "Fraud Reported: Owner Pressed 9 (Reject)",
-                    "status_color": "red",
-                    "dtmf_key": "9",
-                    "details": "Victim answered keypad call and pressed '9' (Unauthorized). Scam immediately averted!"
-                })
-            else:
-                self._send_json(200, {
-                    "is_confirmed": False,
-                    "status": "TIMEOUT",
-                    "verdict": "Fraud Alert: Voice Call Unanswered / Timeout",
-                    "status_color": "red",
-                    "dtmf_key": "None",
-                    "details": "Registered phone did not answer the IVR call within the 30-second security window."
-                })
+@app.route("/api/beneficiaries")
+def beneficiaries():
+    """Return the list of sample beneficiaries (aadhaar numbers are masked)."""
+    return jsonify(BENEFICIARIES)
 
-        elif path == "/api/execute-transaction":
-            beneficiary = req_data.get("beneficiary", {})
-            kiosk_city = req_data.get("kiosk_city", "Coimbatore")
-            amount = int(req_data.get("amount", 3000))
-            lock1 = req_data.get("lock1_result", {})
-            lock2 = req_data.get("lock2_result", {})
-            lock3 = req_data.get("lock3_result", {})
 
-            l1_pass = lock1.get("is_live", False)
-            l2_pass = lock2.get("is_valid", False)
-            l3_pass = lock3.get("is_confirmed", False)
+@app.route("/api/cities")
+def cities():
+    """Return the list of Tamil Nadu cities with GPS coordinates."""
+    return jsonify(CITIES)
 
-            all_passed = l1_pass and l2_pass and l3_pass
-            now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            txn_id = f"AEPS-{datetime.now().strftime('%Y%m%d')}-{random.randint(100000, 999999)}"
 
-            if all_passed:
-                cur_bal = int(beneficiary.get("account_balance", 20000))
-                new_bal = max(0, cur_bal - amount)
-                self._send_json(200, {
-                    "decision": "APPROVED",
-                    "status_title": "CASH DISPENSED: TRANSACTION RELEASED",
-                    "status_color": "green",
-                    "txn_id": txn_id,
-                    "timestamp": now_str,
-                    "amount": amount,
-                    "new_balance": new_bal,
-                    "beneficiary_name": beneficiary.get("name"),
-                    "aadhaar_no": beneficiary.get("aadhaar_no"),
-                    "bank_name": beneficiary.get("bank_name"),
-                    "kiosk_city": kiosk_city,
-                    "summary": "All 3 security locks passed successfully. Legitimate biometric withdrawal authenticated."
-                })
-            else:
-                failed_locks = []
-                if not l1_pass:
-                    failed_locks.append(f"Lock 1 (Alive Lock: {lock1.get('verdict', 'Liveness Failed')})")
-                if not l2_pass:
-                    failed_locks.append(f"Lock 2 (Place Lock: {lock2.get('verdict', 'Travel Anomaly')})")
-                if not l3_pass:
-                    failed_locks.append(f"Lock 3 (Owner Lock: {lock3.get('verdict', 'Owner Unverified')})")
+@app.route("/api/logs")
+def logs():
+    """Return the last 50 blocked attempts stored in memory."""
+    return jsonify(_fraud_log[-50:])
 
-                failed_summary = " + ".join([fl.split('(')[1].split(':')[0] for fl in failed_locks])
-                detailed_reason = f"Breach detected: {', '.join(failed_locks)}"
-                sms_alert_text = (
-                    f"🚨 எச்சரிக்கை (FRAUD ALERT)! உங்கள் ஆதார் எண் {beneficiary.get('aadhaar_no')} "
-                    f"பயன்படுத்தி {kiosk_city}-ல் ₹{amount} திருடப்பட்ட முயற்சி clonEnd-ஆல் "
-                    f"வெற்றிகரமாக தடுக்கப்பட்டது. காரணம்: {failed_summary}."
-                )
 
-                self._send_json(200, {
-                    "decision": "BLOCKED",
-                    "status_title": "TRANSACTION BLOCKED: FRAUD PREVENTED",
-                    "status_color": "red",
-                    "txn_id": txn_id,
-                    "timestamp": now_str,
-                    "amount": amount,
-                    "beneficiary_name": beneficiary.get("name"),
-                    "aadhaar_no": beneficiary.get("aadhaar_no"),
-                    "kiosk_city": kiosk_city,
-                    "failed_locks": failed_locks,
-                    "detailed_reason": detailed_reason,
-                    "sms_alert": sms_alert_text,
-                    "summary": "Biometric clone scam thwarted! One or more security locks failed."
-                })
-        else:
-            self._send_json(404, {"error": "Endpoint not found"})
+@app.route("/api/evaluate", methods=["POST"])
+def evaluate():
+    """
+    Main endpoint: receives transaction details, runs all 3 locks, returns decision.
+
+    Expected JSON body:
+      {
+        "beneficiary":    "Ramasamy M",
+        "kiosk_city":     "Coimbatore",
+        "elapsed_minutes": 10,
+        "amount":          3000,
+        "lock1": { "score": 88, "verdict": "PASS ...", "metrics": {...} },
+        "dtmf":           "1"
+      }
+    """
+    body = request.get_json(silent=True) or {}
+
+    # ── Input validation ──────────────────────────────────────────────────────
+    try:
+        amount = float(body.get("amount", 0))
+        elapsed = float(body.get("elapsed_minutes", 0))
+    except (ValueError, TypeError):
+        return jsonify({"error": "amount and elapsed_minutes must be numbers"}), 400
+
+    if not (100 <= amount <= 50000):
+        return jsonify({"error": "Amount must be between ₹100 and ₹50,000"}), 400
+    if amount % 100 != 0:
+        return jsonify({"error": "Amount must be in multiples of ₹100"}), 400
+    if not (1 <= elapsed <= 1440):
+        return jsonify({"error": "Elapsed time must be between 1 and 1440 minutes"}), 400
+
+    # ── Find beneficiary ──────────────────────────────────────────────────────
+    bname = str(body.get("beneficiary", "")).strip()
+    bene = next((b for b in BENEFICIARIES if b["name"].lower() == bname.lower()), BENEFICIARIES[0])
+
+    kiosk_city = str(body.get("kiosk_city", "Trichy")).strip()
+    dtmf       = str(body.get("dtmf", "TIMEOUT")).strip()
+
+    # ── Lock 1: Alive Lock ───────────────────────────────────────────────────
+    lock1_input = body.get("lock1", {}) or {}
+    lock1 = eval_alive_lock(
+        client_score=lock1_input.get("score", 0),
+        client_verdict=lock1_input.get("verdict", ""),
+    )
+    # Carry through browser-computed metrics for display
+    lock1["metrics"] = lock1_input.get("metrics", {})
+
+    # ── Lock 2: Place Lock ───────────────────────────────────────────────────
+    lock2 = eval_place_lock(bene["home_city"], kiosk_city, elapsed)
+
+    # ── Lock 3: Owner Lock ───────────────────────────────────────────────────
+    lock3 = eval_owner_lock(dtmf, bene["name"], kiosk_city, amount)
+
+    # ── Decision engine ──────────────────────────────────────────────────────
+    all_pass = lock1["is_live"] and lock2["is_valid"] and lock3["is_confirmed"]
+
+    failed_locks = []
+    if not lock1["is_live"]:    failed_locks.append("Lock 1 Alive")
+    if not lock2["is_valid"]:   failed_locks.append("Lock 2 Place")
+    if not lock3["is_confirmed"]: failed_locks.append("Lock 3 Owner")
+
+    now = ist_now()
+
+    if all_pass:
+        new_balance = round(bene["balance"] - amount, 2)
+        return jsonify({
+            "decision":     "APPROVED",
+            "status_color": "green",
+            "txn_id":       make_txn_id(),
+            "timestamp":    now,
+            "amount":       amount,
+            "new_balance":  new_balance,
+            "beneficiary":  bene,
+            "failed_locks": [],
+            "lock1": lock1,
+            "lock2": lock2,
+            "lock3": lock3,
+            "sms_alert":    None,
+        })
+
+    # ── BLOCKED path ─────────────────────────────────────────────────────────
+    failed_summary = " + ".join(failed_locks)
+    sms = build_sms(bene["aadhaar"], kiosk_city, amount, failed_summary)
+
+    log_entry = {
+        "timestamp":    now,
+        "name":         bene["name"],
+        "aadhaar":      bene["aadhaar"],
+        "kiosk_city":   kiosk_city,
+        "amount":       amount,
+        "failed_locks": failed_locks,
+        "speed_kmh":    lock2.get("speed_kmh", 0),
+        "lock1_score":  lock1.get("score", 0),
+    }
+    _fraud_log.append(log_entry)
+    if len(_fraud_log) > 100:          # keep memory bounded
+        _fraud_log.pop(0)
+
+    return jsonify({
+        "decision":     "BLOCKED",
+        "status_color": "red",
+        "txn_id":       None,
+        "timestamp":    now,
+        "amount":       amount,
+        "new_balance":  bene["balance"],
+        "beneficiary":  bene,
+        "failed_locks": failed_locks,
+        "lock1": lock1,
+        "lock2": lock2,
+        "lock3": lock3,
+        "sms_alert":    sms,
+    })
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# STATIC FILE SERVING (local dev only — Vercel serves public/ automatically)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@app.route("/")
+def index():
+    """Serve index.html from project root."""
+    from flask import send_from_directory
+    return send_from_directory(HERE, "index.html")
+
+
+@app.route("/<path:filename>")
+def static_files(filename):
+    """Serve CSS, JS, and favicon from project root."""
+    from flask import send_from_directory
+    return send_from_directory(HERE, filename)
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# SELF-TEST (run: python api/index.py --selftest)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+def selftest():
+    """Quick sanity checks — no pytest needed."""
+    print("── clonEnd Self-Test ──")
+
+    # Haversine check
+    dist = haversine_km(10.7905, 78.7047, 11.0168, 76.9558)  # Trichy -> Coimbatore
+    assert 185 < dist < 220, f"Expected ~190-215 km (road straight-line), got {dist:.1f}"
+    print(f"✓ Trichy → Coimbatore: {dist:.1f} km (Haversine straight-line, ~190-215 km expected)")
+
+    # Speed check: 215 km in 10 min = 1290 km/h → BLOCKED
+    result = eval_place_lock("Trichy", "Coimbatore", 10)
+    assert not result["is_valid"], "Should be BLOCKED (too fast)"
+    print(f"✓ Place Lock blocks 10-min travel: {result['speed_kmh']} km/h → BLOCKED")
+
+    # Same city → valid
+    result2 = eval_place_lock("Trichy", "Trichy", 5)
+    assert result2["is_valid"], "Same city should pass"
+    print("✓ Same city passes Place Lock")
+
+    # Owner lock
+    assert eval_owner_lock("1",       "", "", 0)["is_confirmed"]  is True
+    assert eval_owner_lock("9",       "", "", 0)["is_confirmed"]  is False
+    assert eval_owner_lock("TIMEOUT", "", "", 0)["is_confirmed"] is False
+    print("✓ Owner Lock: 1→PASS, 9→FAIL, TIMEOUT→FAIL")
+
+    # Alive lock
+    assert eval_alive_lock(88, "")["is_live"] is True
+    assert eval_alive_lock(40, "")["is_live"] is False
+    print("✓ Alive Lock: 88→PASS, 40→FAIL")
+
+    print("\n✅ All self-tests passed.")
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest()
+    else:
+        # Local development server — visit http://localhost:5000
+        print("Starting clonEnd local server at http://localhost:5000")
+        app.run(debug=True, port=5000)

@@ -1,0 +1,23 @@
+[
+  {
+    "aadhaar": "XXXX-XXXX-1011",
+    "name": "Ramasamy M",
+    "bank": "State Bank of India",
+    "balance": 18500,
+    "home_city": "Trichy"
+  },
+  {
+    "aadhaar": "XXXX-XXXX-2244",
+    "name": "Meenakshi S",
+    "bank": "Indian Bank",
+    "balance": 24200,
+    "home_city": "Madurai"
+  },
+  {
+    "aadhaar": "XXXX-XXXX-3377",
+    "name": "Karthikeyan R",
+    "bank": "Canara Bank",
+    "balance": 12750,
+    "home_city": "Coimbatore"
+  }
+]

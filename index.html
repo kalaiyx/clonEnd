@@ -1,421 +1,389 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>clonEnd | AI-Powered 3-Lock Aadhaar Clone Defense</title>
-    <meta name="description" content="AI-Powered 3-Lock Biometric Defense Shield against Aadhaar fingerprint cloning scams at rural Bank Mitra Micro-ATM kiosks.">
-    <link rel="stylesheet" href="static/style.css">
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0B132B" />
+  <meta name="description" content="clonEnd — Stopping Aadhaar Fingerprint Cloning Scams. AePS 3-Lock Anti-Cloning Shield." />
+  <meta property="og:title" content="clonEnd — AePS 3-Lock Anti-Cloning Shield" />
+  <meta property="og:description" content="Stopping Aadhaar Fingerprint Cloning Scams with Alive, Place, and Owner locks." />
+
+  <title>clonEnd — AePS 3-Lock Anti-Cloning Shield</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+  <!-- Google Fonts: Inter for English UI, Noto Sans Tamil for Tamil script -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Tamil:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
 
-<div class="app-container">
-    <!-- Top Navigation Header -->
-    <header class="clonend-header">
-        <div>
-            <h1 class="clonend-title">🛡️ clonEnd</h1>
-            <div class="clonend-subtitle">
-                AI-Powered 3-Lock Biometric Defense Shield &bull; Cybersecurity &amp; Digital India
-            </div>
-        </div>
-        <div>
-            <span class="clonend-badge">Live Protection Active</span>
-        </div>
-    </header>
-
-    <!-- Main Workspace Layout -->
-    <div class="main-layout">
-        <!-- Sidebar: Bank Mitra Terminal Controls -->
-        <aside class="sidebar-panel">
-            <div style="text-align: center; margin-bottom: 16px;">
-                <img src="https://upload.wikimedia.org/wikipedia/en/thumb/c/cf/Aadhaar_Logo.svg/1200px-Aadhaar_Logo.svg.png" 
-                     alt="Aadhaar Logo" style="height: 55px; width: auto;" />
-            </div>
-
-            <div class="sidebar-section">
-                <h3>🏧 Bank Mitra Kiosk Setup</h3>
-                <div class="form-group">
-                    <label for="kioskCitySelect">Current Micro-ATM Kiosk City:</label>
-                    <select id="kioskCitySelect" class="form-control"></select>
-                </div>
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;" />
-
-            <div class="sidebar-section">
-                <h3>👤 Customer Profile Lookup</h3>
-                <div class="form-group">
-                    <label for="userSelect">Select Rural Beneficiary:</label>
-                    <select id="userSelect" class="form-control"></select>
-                </div>
-
-                <div id="profileCard" class="profile-card">
-                    <!-- Populated via JS -->
-                </div>
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;" />
-
-            <div class="sidebar-section">
-                <h3>💸 Withdrawal Request</h3>
-                <div class="form-group">
-                    <label>
-                        Cash Withdrawal Amount: 
-                        <span id="amountVal" class="slider-val-badge">₹3,000</span>
-                    </label>
-                    <input type="range" id="amountSlider" min="500" max="10000" step="500" value="3000" style="width: 100%;" />
-                </div>
-
-                <div class="form-group">
-                    <label>
-                        Minutes Since Last Deed Activity:
-                        <span id="elapsedVal" class="slider-val-badge">10 mins</span>
-                    </label>
-                    <input type="range" id="elapsedSlider" min="5" max="360" step="5" value="10" style="width: 100%;" />
-                </div>
-            </div>
-
-            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 16px 0;" />
-
-            <div class="sidebar-section">
-                <a href="clonEnd_Project_Guide.pdf" download="clonEnd_Project_Guide.pdf" class="btn-secondary" style="width: 100%; justify-content: center;">
-                    📄 Download Project Guide (PDF)
-                </a>
-            </div>
-        </aside>
-
-        <!-- Main Content Area -->
-        <main>
-            <!-- Navigation Tabs -->
-            <nav class="tabs-nav">
-                <button class="tab-btn active" data-tab="tab-kiosk">🏦 Bank Mitra Terminal (Live Demo)</button>
-                <button class="tab-btn" data-tab="tab-audit">📊 Fraud Audit &amp; Intelligence Logs</button>
-                <button class="tab-btn" data-tab="tab-sandbox">🗺️ Geo-Velocity Anomaly Sandbox</button>
-                <button class="tab-btn" data-tab="tab-presentation">📖 Innovation &amp; Pitch Guide (PPT)</button>
-            </nav>
-
-            <!-- =============================================================== -->
-            <!-- TAB 1: BANK MITRA TERMINAL -->
-            <!-- =============================================================== -->
-            <section id="tab-kiosk" class="tab-content active">
-                <div style="margin-bottom: 18px;">
-                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a;">🔒 3-Lock Biometric Verification Pipeline</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);">
-                        All 3 security layers must validate. If any layer fails, transaction is blocked and cash is safe.
-                    </p>
-                </div>
-
-                <div class="locks-grid">
-                    <!-- LOCK 1: ALIVE LOCK -->
-                    <div class="lock-card">
-                        <div>
-                            <div class="lock-title">
-                                <span style="font-size: 1.3rem;">👁️</span> Lock 1: Alive Lock
-                            </div>
-                            <div class="lock-subtitle">AI analyzes blood perfusion, skin chrominance &amp; micro-texture.</div>
-
-                            <div class="form-group" style="margin-bottom: 12px;">
-                                <label style="margin-bottom: 4px;">Scanner Input Source:</label>
-                                <div style="display: flex; gap: 14px; font-size: 0.85rem; font-weight: 600;">
-                                    <label style="cursor: pointer;">
-                                        <input type="radio" name="inputMode" id="inputModeSamples" value="sample" checked /> Pre-loaded Scenarios
-                                    </label>
-                                    <label style="cursor: pointer;">
-                                        <input type="radio" name="inputMode" id="inputModeWebcam" value="webcam" /> Live Laptop Webcam
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div id="sampleSelectorBox" class="form-group" style="margin-bottom: 12px;">
-                                <label for="sampleSelect">Biometric Presentation Attack:</label>
-                                <select id="sampleSelect" class="form-control" style="font-size: 0.85rem;">
-                                    <option value="sample_real_finger.jpg">1. Living Human Skin (Genuine Finger)</option>
-                                    <option value="sample_cloned_silicone.jpg">2. Cloned Silicone Rubber (Dummy Finger)</option>
-                                    <option value="sample_paper_deed_printout.jpg">3. Land Deed Document Photocopy (Paper Printout)</option>
-                                </select>
-                            </div>
-
-                            <div id="webcamControlsBox" style="display: none; margin-bottom: 12px;">
-                                <button id="btnCaptureWebcam" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 0.85rem;">
-                                    📸 Capture &amp; Scan Fingerprint
-                                </button>
-                            </div>
-
-                            <!-- Scanner Viewport HUD -->
-                            <div class="scanner-viewport">
-                                <span id="scannerHudText" class="scanner-hud-text">HUD: PAD ANALYSIS ACTIVE</span>
-                                <video id="webcamVideo" autoplay playsinline style="display: none; width: 100%; height: 100%;"></video>
-                                <canvas id="scannerCanvas" width="480" height="480" style="width: 100%; height: 100%;"></canvas>
-                                <div class="scanner-overlay"></div>
-                            </div>
-
-                            <div id="lock1BadgeContainer"></div>
-                        </div>
-
-                        <details style="margin-top: 12px; cursor: pointer;">
-                            <summary style="font-size: 0.85rem; font-weight: 600; color: var(--primary);">🔬 Deep Vision Diagnostics</summary>
-                            <div id="lock1DiagBox"></div>
-                        </details>
-                    </div>
-
-                    <!-- LOCK 2: PLACE LOCK -->
-                    <div class="lock-card">
-                        <div>
-                            <div class="lock-title">
-                                <span style="font-size: 1.3rem;">📍</span> Lock 2: Place Lock
-                            </div>
-                            <div class="lock-subtitle">Detects impossible travel speed between deed city &amp; kiosk.</div>
-
-                            <div class="metric-box">
-                                <div style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px;">
-                                    Haversine Distance
-                                </div>
-                                <div id="haversineDistVal" class="metric-value">192.6 km</div>
-                                <div id="haversineSpeedDelta" class="metric-delta danger">1155.7 km/h</div>
-                            </div>
-
-                            <div style="font-size: 0.85rem; line-height: 1.5; color: #334155; margin-bottom: 12px;">
-                                <div><b>Home / Deed City:</b> <span id="placeLockHomeCity">Trichy</span></div>
-                                <div><b>Terminal City:</b> <span id="placeLockKioskCity">Coimbatore</span></div>
-                                <div><b>Elapsed Window:</b> <span id="placeLockElapsed">10 minutes</span></div>
-                            </div>
-
-                            <div id="lock2BadgeContainer"></div>
-                        </div>
-
-                        <div id="transitRouteHud" class="route-visual">
-                            <b>🗺️ Transit Route:</b><br/>
-                            <code>Trichy ──[192.6 km in 10m]──▶ Coimbatore</code>
-                        </div>
-                    </div>
-
-                    <!-- LOCK 3: OWNER LOCK (TAMIL VOICE IVR) -->
-                    <div class="lock-card">
-                        <div>
-                            <div class="lock-title">
-                                <span style="font-size: 1.3rem;">📞</span> Lock 3: Owner Lock
-                            </div>
-                            <div class="lock-subtitle">Automated Tamil IVR voice call to 2G basic keypad phone.</div>
-
-                            <!-- Nokia 105 Phone Simulator -->
-                            <div class="keypad-phone">
-                                <div style="font-size: 0.72rem; color: #94a3b8; margin-bottom: 4px; letter-spacing: 0.5px;">
-                                    NOKIA 105 &bull; 2G KEYPAD PHONE
-                                </div>
-                                <div class="phone-screen">
-                                    <div style="color: #22c55e; font-weight: bold; font-size: 0.8rem;">INCOMING AEPS CALL...</div>
-                                    <div id="phoneDisplayUser" style="color: #e2e8f0; font-size: 0.78rem;">+91 9842154321</div>
-                                    <div style="color: #38bdf8; font-size: 0.72rem;">Playing Spoken Tamil IVR</div>
-                                </div>
-
-                                <audio id="tamilAudioEl" src="assets/audio/ivr_prompt_dda72a5f5a.mp3" preload="auto"></audio>
-
-                                <button id="btnPlayAudio" class="btn-secondary" style="width: 100%; justify-content: center; font-size: 0.8rem; margin-bottom: 8px;">
-                                    🔊 Listen to Tamil Call Prompt
-                                </button>
-
-                                <div class="keypad-grid">
-                                    <button id="btnKeypad1" class="key-btn btn-approve">
-                                        <span>[ 1 ]</span>
-                                        <small>ஆம் (Approve)</small>
-                                    </button>
-                                    <button id="btnKeypad9" class="key-btn btn-reject">
-                                        <span>[ 9 ]</span>
-                                        <small>இல்லை (Scam)</small>
-                                    </button>
-                                    <button id="btnKeypad0" class="key-btn btn-timeout">
-                                        <span>[ 0 ]</span>
-                                        <small>No Answer</small>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div id="lock3BadgeContainer" style="margin-top: 12px;"></div>
-                        </div>
-
-                        <details style="margin-top: 12px; cursor: pointer;">
-                            <summary style="font-size: 0.82rem; font-weight: 600; color: var(--primary);">📢 Spoken Tamil Voice Script</summary>
-                            <div style="font-size: 0.78rem; color: #475569; margin-top: 6px; line-height: 1.4;">
-                                <p id="tamilScriptText" style="font-style: italic; margin-bottom: 4px;"></p>
-                                <p id="englishScriptText" style="color: #64748b;"></p>
-                            </div>
-                        </details>
-                    </div>
-                </div>
-
-                <!-- Master Consensus Action Button -->
-                <div class="action-box">
-                    <button id="btnExecuteTxn" class="btn-execute">
-                        🚀 EXECUTE AEPS CASH WITHDRAWAL TRANSACTION
-                    </button>
-
-                    <div id="decisionOutcomeBox"></div>
-                </div>
-            </section>
-
-            <!-- =============================================================== -->
-            <!-- TAB 2: FRAUD INTELLIGENCE & AUDIT LOGS -->
-            <!-- =============================================================== -->
-            <section id="tab-audit" class="tab-content">
-                <div style="margin-bottom: 18px;">
-                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a;">📊 AePS Fraud Prevention Audit Logs</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);">
-                        Immutable record of all intercepted biometric clone attacks, prevented loss, and attack vectors.
-                    </p>
-                </div>
-
-                <div class="kpi-grid">
-                    <div class="kpi-card">
-                        <div class="kpi-title">Total Attacks Blocked</div>
-                        <div id="kpiTotalBlocked" class="kpi-number">3</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-title">Total Savings Protected</div>
-                        <div id="kpiTotalSaved" class="kpi-number" style="color: #059669;">₹28,500</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-title">Success Rate</div>
-                        <div id="kpiSuccessRate" class="kpi-number" style="color: #2563eb;">100.0%</div>
-                    </div>
-                    <div class="kpi-card">
-                        <div class="kpi-title">Avg Fraud Attempt</div>
-                        <div id="kpiAvgFraud" class="kpi-number">₹9,500</div>
-                    </div>
-                </div>
-
-                <div class="table-responsive">
-                    <table class="data-table">
-                        <thead>
-                            <tr>
-                                <th>Timestamp</th>
-                                <th>Beneficiary / Aadhaar</th>
-                                <th>Attempted City</th>
-                                <th>Amount</th>
-                                <th>Failed Locks</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
-                        <tbody id="auditTableBody"></tbody>
-                    </table>
-                </div>
-
-                <div>
-                    <button id="btnDownloadCsv" class="btn-secondary btn-download">
-                        📥 Download RBI Compliance Fraud Audit Report (CSV)
-                    </button>
-                </div>
-            </section>
-
-            <!-- =============================================================== -->
-            <!-- TAB 3: GEO-VELOCITY ANOMALY SANDBOX -->
-            <!-- =============================================================== -->
-            <section id="tab-sandbox" class="tab-content">
-                <div style="margin-bottom: 18px;">
-                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a;">🗺️ Interactive Travel Velocity &amp; Impossible Travel Sandbox</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);">
-                        Demonstrate how the Haversine formula instantly detects biometric clone attacks between any two locations.
-                    </p>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
-                    <div class="guide-card">
-                        <h4 style="color: #0f172a;">Trip Parameters</h4>
-                        <div class="form-group">
-                            <label for="sandboxCityA">Registered Land Deed / Home City (Point A):</label>
-                            <select id="sandboxCityA" class="form-control"></select>
-                        </div>
-                        <div class="form-group">
-                            <label for="sandboxCityB">Attempted Micro-ATM Kiosk City (Point B):</label>
-                            <select id="sandboxCityB" class="form-control"></select>
-                        </div>
-                        <div class="form-group">
-                            <label>Time Elapsed: <span id="sandboxTimeVal" class="slider-val-badge">15 mins</span></label>
-                            <input type="range" id="sandboxTimeSlider" min="1" max="240" value="15" style="width: 100%;" />
-                        </div>
-                        <div class="form-group">
-                            <label>Maximum Feasible Speed: <span id="sandboxSpeedVal" class="slider-val-badge">120 km/h</span></label>
-                            <input type="range" id="sandboxSpeedSlider" min="60" max="200" step="10" value="120" style="width: 100%;" />
-                        </div>
-                    </div>
-
-                    <div id="sandboxBreakdownCard" class="guide-card" style="box-shadow: 0 4px 15px rgba(0,0,0,0.04);">
-                        <!-- Filled by JS -->
-                    </div>
-                </div>
-            </section>
-
-            <!-- =============================================================== -->
-            <!-- TAB 4: INNOVATION & PITCH GUIDE -->
-            <!-- =============================================================== -->
-            <section id="tab-presentation" class="tab-content">
-                <div style="margin-bottom: 18px;">
-                    <h3 style="font-size: 1.3rem; font-weight: 700; color: #0f172a;">🏆 clonEnd Presentation &amp; Pitch Guide</h3>
-                    <p style="font-size: 0.88rem; color: var(--text-muted);">
-                        Comprehensive technical breakdown matching your project presentation deck and defense jury questions.
-                    </p>
-                </div>
-
-                <div class="guide-grid">
-                    <div class="guide-card">
-                        <h4>1. Problem Statement</h4>
-                        <ul>
-                            <li><strong>The Attack:</strong> Fraudsters extract high-resolution thumbprints from public land registration deed PDFs, cast silicone rubber molds, and withdraw cash at rural Micro-ATMs.</li>
-                            <li><strong>Zero OTP:</strong> AePS is designed without OTP so rural citizens can access banking, creating an open vector for cloned prints.</li>
-                            <li><strong>Vulnerable Demographic:</strong> Over 70% of victims are elderly pensioners and farmers who do not own smartphones or know how to lock Aadhaar on mAadhaar.</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-card">
-                        <h4>2. The 3-Lock Architecture</h4>
-                        <ul>
-                            <li><strong>Lock 1: Alive Lock:</strong> Vision AI checks blood perfusion (Cr/Cb skin red-shift), micro-texture Laplacian variance, and specular glare.</li>
-                            <li><strong>Lock 2: Place Lock:</strong> Haversine spherical math flags impossible travel velocity (e.g. Trichy deed to Coimbatore in 10 minutes = 1,155 km/h).</li>
-                            <li><strong>Lock 3: Owner Lock:</strong> Automated Tamil voice IVR call to the customer's ₹1,000 basic 2G phone ("Press 1 to approve").</li>
-                            <li><strong>Convergence Rule:</strong> All 3 must pass for cash to dispense. Any failure triggers an immediate block and SMS warning.</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-card">
-                        <h4>3. Innovation &amp; Uniqueness</h4>
-                        <ul>
-                            <li><strong>No Smartphone or Internet Needed:</strong> Works seamlessly on 2G GSM cellular networks with any ₹1,000 basic button phone.</li>
-                            <li><strong>Zero Hardware Replacement:</strong> Runs on existing Micro-ATM laptops and terminals without requiring banks to buy expensive multi-spectral optical hardware.</li>
-                            <li><strong>Zero Marginal Cost:</strong> Uses open-source computer vision, trigonometric spherical math, and synthesized voice audio.</li>
-                        </ul>
-                    </div>
-
-                    <div class="guide-card">
-                        <h4>4. National Impact &amp; Scale</h4>
-                        <ul>
-                            <li><strong>Financial Inclusion:</strong> In FY2022, AePS processed <strong>1.11 Billion withdrawals worth nearly ₹3 Trillion</strong> (RBI Report).</li>
-                            <li><strong>Zero Leakage:</strong> Prevents devastating cybercrime attacks while keeping Aadhaar biometric transactions accessible for every Indian citizen.</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="guide-card" style="background: #f8fafc;">
-                    <h4>💡 Top Viva &amp; Evaluator Questions</h4>
-                    <p style="margin-bottom: 8px;"><strong>Q: Why doesn't UIDAI's existing mAadhaar biometric lock solve this?</strong><br/>
-                    <em>A: mAadhaar requires a smartphone and digital literacy. Over 70% of rural AePS users only possess basic keypad phones.</em></p>
-
-                    <p style="margin-bottom: 8px;"><strong>Q: Why do optical scanners in shops accept silicone fingers?</strong><br/>
-                    <em>A: Existing shop scanners are simple 2D optical sensors that only check ridge contrast, not biological blood perfusion or organic skin chrominance.</em></p>
-
-                    <p style="margin-bottom: 8px;"><strong>Q: How does Lock 3 work if the user has no internet connection?</strong><br/>
-                    <em>A: Standard Telecom IVR operates over voice channels on 2G GSM cellular networks. Even a basic Nokia 105 or JioBharat phone receives calls and transmits DTMF tones.</em></p>
-
-                    <div style="margin-top: 16px;">
-                        <a href="clonEnd_Project_Guide.pdf" download="clonEnd_Project_Guide.pdf" class="btn-secondary btn-download">
-                            📥 Download clonEnd Complete Project Guide (PDF)
-                        </a>
-                    </div>
-                </div>
-            </section>
-        </main>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     STICKY HEADER
+     ─────────────────────────────────────────────────────────────────────── -->
+<header class="site-header" role="banner">
+  <div class="header-inner">
+    <div class="brand">
+      <!-- Teal shield logo inline SVG -->
+      <svg class="brand-shield" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <path d="M16 2L4 7v8c0 7.2 5.1 13.9 12 15.5C23 29 28 22.2 28 15V7L16 2z" fill="#14B8A6"/>
+        <path d="M11 16.5l3.5 3.5 7-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      </svg>
+      <div class="brand-text">
+        <span class="brand-name">clonEnd</span>
+        <span class="brand-tagline">Stopping Aadhaar Fingerprint Cloning Scams</span>
+      </div>
     </div>
+
+    <!-- Right-side stat chips + badge -->
+    <div class="header-right">
+      <div class="stat-chips" aria-label="Session statistics">
+        <div class="stat-chip">
+          <span class="stat-label">Attempts</span>
+          <span class="stat-val" id="stat-attempts">0</span>
+        </div>
+        <div class="stat-chip stat-chip--red">
+          <span class="stat-label">Blocked</span>
+          <span class="stat-val" id="stat-blocked">0</span>
+        </div>
+        <div class="stat-chip stat-chip--green">
+          <span class="stat-label">Approved</span>
+          <span class="stat-val" id="stat-approved">0</span>
+        </div>
+      </div>
+      <div class="gov-badge">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>Cybersecurity &amp; Digital India</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     PROBLEM CONTEXT BANNER
+     ─────────────────────────────────────────────────────────────────────── -->
+<div class="context-banner" role="note" aria-label="Problem context">
+  <span aria-hidden="true">⚠️</span>
+  <p>
+    Scammers copy thumbprints from online land deed PDFs, make silicone fake thumbs, and withdraw cash from villagers' accounts via AePS micro-ATMs.
+    <strong>No OTP is sent — victims never know.</strong> clonEnd adds 3 layers: check the <em>finger</em>, the <em>place</em>, and the <em>owner</em>.
+  </p>
 </div>
 
-<script src="static/app.js"></script>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     QUICK PRESET BUTTONS
+     ─────────────────────────────────────────────────────────────────────── -->
+<div class="presets-bar" aria-label="Quick test presets">
+  <span class="presets-label">Quick Presets:</span>
+  <button class="preset-btn" data-preset="legitimate"       type="button">✅ Legitimate</button>
+  <button class="preset-btn" data-preset="clone-attack"     type="button">🦠 Clone Attack</button>
+  <button class="preset-btn" data-preset="impossible-travel" type="button">🚀 Impossible Travel</button>
+  <button class="preset-btn" data-preset="paper-timeout"    type="button">📄 Paper + Timeout</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+     MAIN DASHBOARD GRID  (30% left / 70% right)
+     ─────────────────────────────────────────────────────────────────────── -->
+<main class="dashboard" role="main">
+
+  <!-- ── LEFT COLUMN: Simulation Controls ─────────────────────────────────── -->
+  <aside class="controls-col" aria-label="Simulation controls">
+    <div class="card controls-card" id="controls-card">
+      <div class="card-header">
+        <span aria-hidden="true">🎛️</span>
+        <h2 class="card-title">Simulation Controls</h2>
+      </div>
+
+      <form id="sim-form" novalidate>
+
+        <!-- Beneficiary selector -->
+        <div class="form-group">
+          <label for="sel-beneficiary" class="form-label">Select Beneficiary</label>
+          <select id="sel-beneficiary" class="form-ctrl" aria-describedby="bene-hint">
+            <!-- Populated by JS from /api/beneficiaries -->
+          </select>
+          <p class="form-hint" id="bene-hint">Home city and balance will appear here.</p>
+        </div>
+
+        <!-- Kiosk city -->
+        <div class="form-group">
+          <label for="sel-city" class="form-label">Kiosk City</label>
+          <select id="sel-city" class="form-ctrl">
+            <!-- Populated by JS from /api/cities -->
+          </select>
+        </div>
+
+        <!-- Elapsed time + amount in a 2-column row -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="inp-elapsed" class="form-label">Elapsed Time (mins)</label>
+            <input id="inp-elapsed" type="number" class="form-ctrl"
+                   value="10" min="1" max="1440" step="1"
+                   aria-describedby="elapsed-hint" required />
+            <p class="form-hint" id="elapsed-hint">Time since last confirmed login.</p>
+          </div>
+          <div class="form-group">
+            <label for="inp-amount" class="form-label">Amount (₹)</label>
+            <input id="inp-amount" type="number" class="form-ctrl"
+                   value="3000" min="100" max="50000" step="100" required />
+          </div>
+        </div>
+
+        <!-- Lock 1 mode toggle -->
+        <div class="form-group">
+          <div class="toggle-row">
+            <span class="form-label">Lock 1 Input Mode</span>
+            <label class="toggle-switch" aria-label="Toggle between Live Webcam and Simulation mode">
+              <input type="checkbox" id="toggle-webcam" role="switch" />
+              <span class="toggle-track">
+                <span class="toggle-thumb"></span>
+              </span>
+              <span class="toggle-label-text" id="toggle-label">Simulation Mode</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Simulation preset selector (shown when webcam OFF) -->
+        <div class="form-group" id="sim-preset-group">
+          <label for="sel-lock1" class="form-label">Lock 1 Simulated Input</label>
+          <select id="sel-lock1" class="form-ctrl">
+            <option value="genuine">1. Living Human Skin (Genuine)</option>
+            <option value="silicone">2. Cloned Silicone Rubber</option>
+            <option value="paper">3. Paper Deed Printout</option>
+          </select>
+        </div>
+
+        <!-- Webcam container (shown when webcam ON) -->
+        <div class="form-group" id="webcam-group" hidden>
+          <div class="webcam-container">
+            <video id="webcam-video" width="120" height="120" autoplay muted playsinline
+                   aria-label="Webcam live preview" class="webcam-video"></video>
+            <canvas id="webcam-canvas" width="160" height="120" aria-hidden="true" class="webcam-canvas"></canvas>
+            <div class="scan-ring" id="scan-ring" aria-hidden="true"></div>
+            <p class="privacy-note">🔒 Camera frames are never uploaded or stored.</p>
+          </div>
+        </div>
+
+        <!-- DTMF / Owner Lock controls (Lock 3) are rendered by ivr.js inside this div -->
+        <div id="ivr-container"></div>
+
+        <!-- Travel hint (Lock 2 live preview) -->
+        <div class="travel-hint" id="travel-hint" aria-live="polite">
+          <span aria-hidden="true">📍</span>
+          <span id="travel-hint-text">Select beneficiary and kiosk city to see travel speed estimate.</span>
+        </div>
+
+        <!-- Execute button -->
+        <button type="submit" id="execute-btn" class="execute-btn">
+          <span id="execute-label">🚀&nbsp; EXECUTE AEPS TRANSACTION</span>
+          <span id="execute-spinner" class="spinner" hidden aria-hidden="true"></span>
+        </button>
+
+      </form>
+    </div><!-- /controls-card -->
+  </aside>
+
+  <!-- ── RIGHT COLUMN: Lock Cards + Decision Bar ───────────────────────────── -->
+  <section class="pipeline-col" aria-label="3-Lock Security Pipeline">
+
+    <!-- 3 lock cards in equal columns -->
+    <div class="locks-grid">
+
+      <!-- LOCK 1: ALIVE LOCK -->
+      <article class="card lock-card" id="card-lock1" aria-label="Lock 1: Alive Lock">
+        <div class="card-header">
+          <span aria-hidden="true">🧬</span>
+          <h3 class="card-title">Lock 1: Alive Lock</h3>
+        </div>
+        <p class="lock-subtitle">Optical skin-perfusion &amp; spoof telemetry</p>
+
+        <!-- Main visual: vertical bar + score -->
+        <div class="lock1-visual" style="height:170px">
+          <div class="vbar-wrap">
+            <div class="vbar-track" title="Threshold: 65">
+              <div class="vbar-fill" id="l1-bar" style="height:0%"></div>
+              <!-- Dashed threshold line at 65% from bottom -->
+              <div class="vbar-threshold" style="bottom:65%" aria-label="65% threshold">
+                <span class="vbar-threshold-label">65%</span>
+              </div>
+            </div>
+          </div>
+          <div class="score-readout" id="l1-score-readout">
+            <div class="big-number" id="l1-score">—</div>
+            <div class="score-caption">Liveness<br>Score</div>
+            <div class="scan-anim" id="l1-scan-anim" hidden>
+              <div class="scan-line"></div>
+              <p class="scan-text">Scanning… hold steady</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metrics -->
+        <ul class="metrics-list" role="list">
+          <li class="metric-row">
+            <span class="metric-label">Skin Perfusion</span>
+            <strong class="metric-val" id="l1-perfusion">—</strong>
+          </li>
+          <li class="metric-row">
+            <span class="metric-label">Texture Variance</span>
+            <strong class="metric-val" id="l1-texture">—</strong>
+          </li>
+          <li class="metric-row">
+            <span class="metric-label">Paper Ratio</span>
+            <strong class="metric-val" id="l1-paper">—</strong>
+          </li>
+        </ul>
+
+        <!-- Verdict strip pinned to bottom -->
+        <div class="verdict-strip neutral" id="verdict-lock1" aria-live="polite">
+          Awaiting Transaction…
+        </div>
+      </article>
+
+      <!-- LOCK 2: PLACE LOCK -->
+      <article class="card lock-card" id="card-lock2" aria-label="Lock 2: Place Lock">
+        <div class="card-header">
+          <span aria-hidden="true">📍</span>
+          <h3 class="card-title">Lock 2: Place Lock</h3>
+        </div>
+        <p class="lock-subtitle">Haversine impossible-travel velocity check</p>
+
+        <!-- Speedometer gauge (drawn and animated by gauge.js) -->
+        <div class="lock2-visual" style="height:170px">
+          <div id="gauge-container" aria-label="Speed gauge">
+            <!-- SVG injected by gauge.js -->
+          </div>
+          <div class="speed-badge" id="speed-badge">0 km/h</div>
+        </div>
+
+        <!-- Metrics -->
+        <ul class="metrics-list" role="list">
+          <li class="metric-row">
+            <span class="metric-label">Distance</span>
+            <strong class="metric-val" id="l2-distance">—</strong>
+          </li>
+          <li class="metric-row">
+            <span class="metric-label">Elapsed Time</span>
+            <strong class="metric-val" id="l2-elapsed">—</strong>
+          </li>
+          <li class="metric-row">
+            <span class="metric-label">Calculated Speed</span>
+            <strong class="metric-val" id="l2-speed">—</strong>
+          </li>
+        </ul>
+
+        <div class="verdict-strip neutral" id="verdict-lock2" aria-live="polite">
+          Awaiting Transaction…
+        </div>
+      </article>
+
+      <!-- LOCK 3: OWNER LOCK -->
+      <article class="card lock-card" id="card-lock3" aria-label="Lock 3: Owner Lock">
+        <div class="card-header">
+          <span aria-hidden="true">📞</span>
+          <h3 class="card-title">Lock 3: Owner Lock</h3>
+        </div>
+        <p class="lock-subtitle">Tamil 2G IVR real-time owner consent</p>
+
+        <!-- Feature phone + IVR UI (rendered by ivr.js into #lock3-visual) -->
+        <div class="lock3-visual" id="lock3-visual" style="height:170px">
+          <!-- Injected by ivr.js -->
+        </div>
+
+        <!-- Metrics -->
+        <ul class="metrics-list" role="list">
+          <li class="metric-row">
+            <span class="metric-label">DTMF Key</span>
+            <strong class="metric-val" id="l3-dtmf">—</strong>
+          </li>
+          <li class="metric-row">
+            <span class="metric-label">IVR Status</span>
+            <strong class="metric-val" id="l3-status">—</strong>
+          </li>
+          <li class="metric-row">
+            <span class="metric-label">Response Time</span>
+            <strong class="metric-val" id="l3-time">—</strong>
+          </li>
+        </ul>
+
+        <div class="verdict-strip neutral" id="verdict-lock3" aria-live="polite">
+          Awaiting Transaction…
+        </div>
+      </article>
+
+    </div><!-- /locks-grid -->
+
+    <!-- ── DECISION BAR ────────────────────────────────────────────────────── -->
+    <div class="decision-bar neutral" id="decision-bar" aria-live="polite" role="status">
+      <div class="decision-main" id="decision-main">
+        <span class="decision-icon" aria-hidden="true">🛡️</span>
+        <div class="decision-text">
+          <h2 class="decision-title" id="decision-title">READY TO EVALUATE AEPS TRANSACTION</h2>
+          <p class="decision-sub" id="decision-sub">
+            Configure simulation parameters on the left and click Execute to run the 3-Lock Pipeline.
+          </p>
+        </div>
+      </div>
+
+      <!-- SMS alert bubble (shown when BLOCKED) -->
+      <div class="sms-bubble" id="sms-bubble" hidden>
+        <div class="sms-bubble-header">
+          <span aria-hidden="true">💬</span> Automated Fraud Alert SMS
+        </div>
+        <p class="sms-text" lang="ta" id="sms-text"></p>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="decision-actions" id="decision-actions" hidden>
+        <button type="button" id="btn-run-again"  class="action-btn action-btn--secondary">🔄 Run Again</button>
+        <button type="button" id="btn-dl-log"     class="action-btn action-btn--outline">📥 Download Fraud Log (CSV)</button>
+      </div>
+    </div><!-- /decision-bar -->
+
+    <!-- ── RECENT BLOCKED ATTEMPTS TABLE ──────────────────────────────────── -->
+    <div class="card recent-table-card" id="recent-card" hidden>
+      <div class="card-header">
+        <span aria-hidden="true">📋</span>
+        <h3 class="card-title">Recent Blocked Attempts</h3>
+      </div>
+      <div class="table-scroll" role="region" aria-label="Recent blocked attempts">
+        <table class="recent-table" id="recent-table">
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Name</th>
+              <th scope="col">City</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Failed Locks</th>
+            </tr>
+          </thead>
+          <tbody id="recent-tbody">
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </section><!-- /pipeline-col -->
+
+</main><!-- /dashboard -->
+
+<!-- Toast notification (for API errors) -->
+<div class="toast" id="toast" role="alert" aria-live="assertive" aria-atomic="true" hidden>
+  <span id="toast-text"></span>
+</div>
+
+<!-- Hidden audio element for IVR beep fallback -->
+<audio id="beep-audio" preload="auto" aria-hidden="true">
+  <source src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAA..." type="audio/wav" />
+</audio>
+
+<!-- Load JS modules in order: gauge first (no deps), then liveness, ivr, app -->
+<script src="/gauge.js"></script>
+<script src="/liveness.js"></script>
+<script src="/ivr.js"></script>
+<script src="/app.js"></script>
+
 </body>
 </html>

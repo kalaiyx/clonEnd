@@ -1,0 +1,6 @@
+[
+  { "name": "Coimbatore", "lat": 11.0168, "lon": 76.9558 },
+  { "name": "Trichy",     "lat": 10.7905, "lon": 78.7047 },
+  { "name": "Chennai",    "lat": 13.0827, "lon": 80.2707 },
+  { "name": "Madurai",    "lat":  9.9252, "lon": 78.1198 }
+]

@@ -1,20 +1,9 @@
-# Byte-compiled / optimized / DLL files
 __pycache__/
-*.py[cod]
-*$py.class
+*.pyc
+.vercel/
+.env
+node_modules/
+*.egg-info/
+dist/
 
-# Environments
-.venv/
-venv/
-env/
-
-# IDE / Editor
-.vscode/
-.idea/
-
-# Operating System files
-Thumbs.db
-.DS_Store
-
-# Streamlit config / cache
-.streamlit/
+clonEnd_Tanglish_Guide.html
